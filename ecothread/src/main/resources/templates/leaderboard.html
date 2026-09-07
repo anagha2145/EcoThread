@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Sustainability Leaderboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F0F7FF;
+        }
+
+        .navbar {
+            background: #0D2137;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h1 {
+            color: white;
+            font-size: 20px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #90E0EF;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .content {
+            padding: 24px;
+        }
+
+        h2 {
+            color: #0077B6;
+            margin-bottom: 16px;
+            font-size: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        th {
+            background: #0077B6;
+            color: white;
+            padding: 11px 12px;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #E5E7EB;
+            font-size: 12px;
+        }
+
+        tr:hover {
+            background: #F0F7FF;
+        }
+
+        .score {
+            font-weight: 700;
+            color: #0077B6;
+        }
+
+        .badge {
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .gold {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .green {
+            background: #EAF3DE;
+            color: #27500A;
+        }
+
+        .red {
+            background: #FCEBEB;
+            color: #791F1F;
+        }
+
+        .btn {
+            padding: 5px 10px;
+            background: #0077B6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            text-decoration: none;
+        }
+
+        .rank {
+            font-weight: 700;
+            color: #0D2137;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+
+    <h1>Eco-Thread — Sustainability Leaderboard</h1>
+
+    <div class="nav-links">
+
+        <a href="/manager/prediction">
+            Prediction
+        </a>
+
+        <a href="/manager/dashboard">
+            Dashboard
+        </a>
+
+        <a href="/manager/leaderboard">
+            Leaderboard
+        </a>
+
+        <a href="/manager/esg">
+            ESG
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="content">
+
+    <h2>Supplier Sustainability Rankings</h2>
+
+    <table>
+
+        <tr>
+            <th>Rank</th>
+            <th>Supplier ID</th>
+            <th>Product</th>
+            <th>Month</th>
+            <th>Eco Score</th>
+            <th>Badge</th>
+            <th>Status</th>
+            <th>Details</th>
+        </tr>
+
+
+        <tr th:each="s, stat : ${suppliers}">
+
+            <td class="rank"
+                th:text="${stat.count}">
+                1
+            </td>
+
+            <td th:text="${s.supplierId}">
+                SUP001
+            </td>
+
+            <td th:text="${s.productName}">
+                Product
+            </td>
+
+            <td th:text="${s.month}">
+                January
+            </td>
+
+            <td class="score"
+                th:text="${#numbers.formatDecimal(s.ecoScore, 1, 1)}">
+                0.0
+            </td>
+
+            <td>
+
+                <span class="badge"
+                      th:classappend="${
+                      s.ecoScore >= 80
+                      ? 'gold' :
+                      s.ecoScore >= 60
+                      ? 'green' :
+                      'red'}"
+
+                      th:text="${
+                      s.ecoScore >= 80
+                      ? 'EXCELLENT' :
+                      s.ecoScore >= 60
+                      ? 'GOOD' :
+                      s.ecoScore >= 40
+                      ? 'MODERATE' :
+                      'HIGH RISK'}">
+
+                    GOOD
+
+                </span>
+
+            </td>
+
+
+            <td>
+
+                <span class="badge"
+                      th:classappend="${
+                      s.riskStatus == 'GREEN CERTIFIED'
+                      ? 'gold' :
+                      s.riskStatus == 'HIGH RISK'
+                      ? 'red' :
+                      'green'}"
+
+                      th:text="${s.riskStatus != null
+                      ? s.riskStatus
+                      : 'Pending'}">
+
+                    Pending
+
+                </span>
+
+            </td>
+
+
+            <td>
+
+                <a class="btn"
+                   th:href="@{/manager/emissions(id=${s.id})}">
+
+                    View
+
+                </a>
+
+            </td>
+
+        </tr>
+
+    </table>
+
+</div>
+
+</body>
+</html>

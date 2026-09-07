@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <title>Risk Prediction</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F0F7FF;
+        }
+
+        .navbar {
+            background: #0D2137;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .navbar h1 {
+            color: white;
+            font-size: 18px;
+            flex: 1;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #90E0EF;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid #90E0EF;
+            color: #90E0EF;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .content {
+            padding: 24px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat {
+            background: white;
+            border-radius: 10px;
+            padding: 14px 20px;
+            flex: 1;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+            border-top: 4px solid #0077B6;
+        }
+
+        .stat h3 {
+            color: #64748B;
+            font-size: 10px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat p {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0D2137;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        .chart-card h2 {
+            color: #0077B6;
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+
+        h2 {
+            color: #0077B6;
+            margin-bottom: 14px;
+            font-size: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        th {
+            background: #0D2137;
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 11px;
+        }
+
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #E5E7EB;
+            font-size: 12px;
+        }
+
+        tr:hover {
+            background: #F0F7FF;
+        }
+
+        .badge {
+            padding: 2px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .b-red {
+            background: #FCEBEB;
+            color: #791F1F;
+        }
+
+        .b-amber {
+            background: #FAEEDA;
+            color: #633806;
+        }
+
+        .b-green {
+            background: #EAF3DE;
+            color: #27500A;
+        }
+
+        .trend-up {
+            color: #DC2626;
+            font-weight: 600;
+        }
+
+        .trend-down {
+            color: #16A34A;
+            font-weight: 600;
+        }
+
+        .trend-stable {
+            color: #64748B;
+            font-weight: 600;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="navbar">
+
+    <h1>
+        Eco-Thread — Future Risk Prediction
+    </h1>
+
+    <div class="nav-links">
+
+        <a href="/manager/dashboard">
+            Dashboard
+        </a>
+
+        <a href="/manager/leaderboard">
+            Leaderboard
+        </a>
+
+        <a href="/manager/esg">
+            ESG
+        </a>
+
+        <a href="/manager/prediction">
+            Prediction
+        </a>
+
+        <a href="/logout">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="content">
+
+
+    <!-- Summary cards -->
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <h3>HIGH RISK — May-2026</h3>
+
+            <p th:text="${highCount}">
+                0
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>MEDIUM RISK — May-2026</h3>
+
+            <p th:text="${medCount}">
+                0
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>LOW RISK — May-2026</h3>
+
+            <p th:text="${lowCount}">
+                0
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Prediction chart -->
+
+    <div class="chart-card">
+
+        <h2>
+            May-2026 Predicted Emissions
+        </h2>
+
+        <canvas id="predChart"></canvas>
+
+    </div>
+
+
+    <!-- High risk table -->
+
+    <h2 style="margin-bottom:14px">
+
+        HIGH RISK Suppliers — May-2026 Forecast
+
+    </h2>
+
+
+    <table th:if="${not #lists.isEmpty(highRisk)}">
+
+        <tr>
+
+            <th>Supplier ID</th>
+
+            <th>Current Emission (kg CO2)</th>
+
+            <th>Predicted May Emission (kg CO2)</th>
+
+            <th>Trend</th>
+
+            <th>Risk Level</th>
+
+        </tr>
+
+
+        <tr th:each="p : ${highRisk}">
+
+            <td th:text="${p.supplierName}">
+            </td>
+
+
+            <td th:text="${#numbers.formatDecimal(
+                p.currentEmission,1,2)}">
+            </td>
+
+
+            <td>
+
+                <strong th:text="${#numbers.formatDecimal(
+                    p.predictedEmission,1,2)}">
+                </strong>
+
+            </td>
+
+
+            <td>
+
+                <span
+                        th:if="${p.trend == 'RISING'}"
+                        class="trend-up">
+
+                    ↑ Rising
+
+                </span>
+
+
+                <span
+                        th:if="${p.trend == 'FALLING'}"
+                        class="trend-down">
+
+                    ↓ Falling
+
+                </span>
+
+
+                <span
+                        th:if="${p.trend == 'STABLE'}"
+                        class="trend-stable">
+
+                    → Stable
+
+                </span>
+
+            </td>
+
+
+            <td>
+
+                <span
+                        class="badge b-red"
+                        th:text="${p.riskLevel}">
+
+                </span>
+
+            </td>
+
+        </tr>
+
+    </table>
+
+
+    <div
+            th:if="${#lists.isEmpty(highRisk)}"
+            style="background:white;
+        border-radius:10px;
+        padding:20px;
+        text-align:center;
+        color:#16A34A;
+        font-weight:500;
+        box-shadow:0 2px 8px rgba(0,0,0,.06)">
+
+        No HIGH RISK suppliers predicted for
+        May-2026!
+
+    </div>
+
+
+</div>
+
+
+<!-- Chart.js -->
+
+<!-- Replace old script tag entirely with this -->
+<script th:attr="data-labels=${chartLabels},
+ data-values=${chartData},
+ data-colors=${chartColors}"
+        id="chartScript">
+</script>
+
+<script>
+
+    var scriptEl =
+        document.getElementById('chartScript');
+
+    var rawLabels =
+        scriptEl.getAttribute('data-labels');
+
+    var rawValues =
+        scriptEl.getAttribute('data-values');
+
+    var rawColors =
+        scriptEl.getAttribute('data-colors');
+
+    var labels = rawLabels
+        ? rawLabels.split(',').map(
+            function(s) {
+                return s.replace(/"/g, '').trim();
+            })
+        : [];
+
+    var values = rawValues
+        ? rawValues.split(',').map(
+            function(s) {
+                return parseFloat(s.trim());
+            })
+        : [];
+
+    var colors = rawColors
+        ? rawColors.split(',').map(
+            function(s) {
+                return s.replace(/"/g, '').trim();
+            })
+        : [];
+
+    new Chart(
+        document.getElementById('predChart'),
+        {
+            type: 'bar',
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: 'Predicted Emission (kg CO2)',
+                    data: values,
+                    backgroundColor: colors,
+                    borderRadius: 4
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: 'Predicted Emission (kg CO2)'
+                        }
+                    },
+
+                    x: {
+                        ticks: {
+                            maxRotation: 45
+                        }
+                    }
+                }
+            }
+        }
+    );
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Supplier Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #F0F7FF;
+        }
+
+        .navbar {
+            background: #0D2137;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h1 {
+            color: white;
+            font-size: 20px;
+            margin: 0;
+        }
+
+        .navbar a {
+            color: #90E0EF;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .welcome h2 {
+            margin: 0;
+            color: #0077B6;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .card h2 {
+            color: #0077B6;
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #0077B6;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            width: 40%;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <h1>Eco-Thread — Supplier Dashboard</h1>
+    <a href="/logout">Logout</a>
+</div>
+
+<div class="content">
+
+    <div class="welcome">
+        <h2>
+            Welcome, <span th:text="${username}">Supplier</span>
+        </h2>
+
+        <p>
+            Supplier ID:
+            <b th:text="${supplierId}">SUP001</b>
+        </p>
+    </div>
+
+    <div class="card">
+
+        <h2>My Supplier Details</h2>
+
+        <table>
+
+            <tr>
+                <th>Supplier ID</th>
+                <td th:text="${supplier.supplierId}"></td>
+            </tr>
+
+            <tr>
+                <th>Username</th>
+                <td th:text="${supplier.username}"></td>
+            </tr>
+
+            <tr>
+                <th>Product Name</th>
+                <td th:text="${supplier.productName}"></td>
+            </tr>
+
+            <tr>
+                <th>Category</th>
+                <td th:text="${supplier.categoryName}"></td>
+            </tr>
+
+            <tr>
+                <th>Department</th>
+                <td th:text="${supplier.departmentName}"></td>
+            </tr>
+
+            <tr>
+                <th>Country</th>
+                <td th:text="${supplier.orderCountry}"></td>
+            </tr>
+
+            <tr>
+                <th>Shipping Mode</th>
+                <td th:text="${supplier.shippingMode}"></td>
+            </tr>
+
+            <tr>
+                <th>Energy Used</th>
+                <td th:text="${supplier.energyUsed}"></td>
+            </tr>
+
+            <tr>
+                <th>Total Emission (kg CO2)</th>
+                <td th:text="${#numbers.formatDecimal(supplier.totalEmission,1,2)}"></td>
+            </tr>
+
+            <tr>
+                <th>Eco Score</th>
+                <td th:text="${supplier.ecoScore > 0 ?
+                    #numbers.formatDecimal(supplier.ecoScore,1,1) + ' / 100'
+                    : 'Not calculated yet'}">
+                </td>
+            </tr>
+
+            <tr>
+                <th>Risk Status</th>
+                <td th:text="${supplier.riskStatus != null ?
+                    supplier.riskStatus : 'Pending'}">
+                </td>
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

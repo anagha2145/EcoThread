@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Eco-Thread Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0D2137;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            width: 380px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .logo h1 {
+            color: #0077B6;
+            font-size: 28px;
+        }
+
+        .logo p {
+            color: #64748B;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 4px;
+            margin-top: 16px;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #0077B6;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 12px;
+            background: #0077B6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #005F99;
+        }
+
+        .error {
+            background: #FEE2E2;
+            color: #DC2626;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .hint {
+            margin-top: 20px;
+            padding: 12px;
+            background: #F0F7FF;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #64748B;
+        }
+
+        .hint b {
+            color: #0077B6;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <div class="logo">
+        <h1>Eco-Thread</h1>
+        <p>Sustainable Supply Chain Platform</p>
+    </div>
+
+    <div class="error" th:if="${param.error}">
+        Invalid username or password.
+    </div>
+
+    <form method="post" action="/login">
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}"/>
+
+        <label>Username</label>
+        <input type="text"
+               name="username"
+               placeholder="manager or supplier1"/>
+
+        <label>Password</label>
+        <input type="password"
+               name="password"
+               placeholder="Enter password"/>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <div class="hint">
+        <b>Manager:</b> manager / manager123<br/>
+        <b>Supplier:</b> supplier1 / supplier1
+    </div>
+
+</div>
+
+</body>
+</html>

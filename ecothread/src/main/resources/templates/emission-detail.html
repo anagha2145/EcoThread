@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Emission Detail</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F0F7FF;
+        }
+
+        .navbar {
+            background: #0D2137;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h1 {
+            color: white;
+            font-size: 18px;
+        }
+
+        .navbar a {
+            color: #90E0EF;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .content {
+            padding: 24px;
+            max-width: 860px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        .card h2 {
+            color: #0077B6;
+            margin-bottom: 16px;
+            font-size: 17px;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .field {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .field label {
+            font-size: 11px;
+            color: #64748B;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .field p {
+            font-size: 15px;
+            color: #0D2137;
+            font-weight: 500;
+        }
+
+        .em-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .em-label {
+            min-width: 200px;
+            font-size: 12px;
+            color: #64748B;
+        }
+
+        .em-value {
+            min-width: 80px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0D2137;
+        }
+
+        .bar-wrap {
+            flex: 1;
+            background: #E5E7EB;
+            border-radius: 99px;
+            height: 14px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 99px;
+        }
+
+        .total-box {
+            background: #F0F7FF;
+            border-radius: 8px;
+            padding: 16px 20px;
+            border-left: 4px solid #0077B6;
+            margin-top: 10px;
+        }
+
+        .total-box label {
+            font-size: 11px;
+            color: #64748B;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .total-box p {
+            font-size: 26px;
+            font-weight: 700;
+            color: #0D2137;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <h1>Emission Detail</h1>
+    <a href="/manager/dashboard">← Back to Dashboard</a>
+</div>
+
+<div class="content">
+
+    <div class="card" th:if="${supplier}">
+
+        <h2>
+            Supplier:
+            <span th:text="${supplier.supplierId}"></span>
+            —
+            <span th:text="${supplier.productName}"></span>
+        </h2>
+
+        <div class="row">
+
+            <div class="field">
+                <label>Month</label>
+                <p th:text="${supplier.month}"></p>
+            </div>
+
+            <div class="field">
+                <label>Transport Mode</label>
+                <p th:text="${supplier.transportMode}"></p>
+            </div>
+
+            <div class="field">
+                <label>Packaging Material</label>
+                <p th:text="${supplier.packagingMaterial}"></p>
+            </div>
+
+            <div class="field">
+                <label>Country</label>
+                <p th:text="${supplier.orderCountry}"></p>
+            </div>
+
+        </div>
+
+        <div class="row">
+
+            <div class="field">
+                <label>Energy Used (kWh)</label>
+                <p th:text="${supplier.energyUsed}"></p>
+            </div>
+
+            <div class="field">
+                <label>Fuel Used (L)</label>
+                <p th:text="${supplier.fuelUsed}"></p>
+            </div>
+
+            <div class="field">
+                <label>Distance (km)</label>
+                <p th:text="${supplier.transportDistance}"></p>
+            </div>
+
+            <div class="field">
+                <label>Waste (kg)</label>
+                <p th:text="${supplier.wasteGenerated}"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card" th:if="${supplier}">
+
+        <h2>Emission Breakdown (kg CO2)</h2>
+
+        <!-- Electricity -->
+        <div class="em-row">
+
+            <span class="em-label">
+                Electricity Emission
+            </span>
+
+            <span class="em-value"
+                  th:text="${#numbers.formatDecimal(supplier.electricityEmission,1,2)}">
+            </span>
+
+            <div class="bar-wrap">
+                <div class="bar"
+                     th:style="${'background:#0077B6;width:'
+                     + (supplier.totalEmission > 0
+                     ? supplier.electricityEmission
+                     / supplier.totalEmission * 100
+                     : 0)
+                     + '%'}">
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Fuel -->
+        <div class="em-row">
+
+            <span class="em-label">
+                Fuel Emission
+            </span>
+
+            <span class="em-value"
+                  th:text="${#numbers.formatDecimal(supplier.fuelEmission,1,2)}">
+            </span>
+
+            <div class="bar-wrap">
+                <div class="bar"
+                     th:style="${'background:#DC2626;width:'
+                     + (supplier.totalEmission > 0
+                     ? supplier.fuelEmission
+                     / supplier.totalEmission * 100
+                     : 0)
+                     + '%'}">
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Transport -->
+        <div class="em-row">
+
+            <span class="em-label">
+                Transport Emission
+            </span>
+
+            <span class="em-value"
+                  th:text="${#numbers.formatDecimal(supplier.transportEmission,1,2)}">
+            </span>
+
+            <div class="bar-wrap">
+                <div class="bar"
+                     th:style="${'background:#D97706;width:'
+                     + (supplier.totalEmission > 0
+                     ? supplier.transportEmission
+                     / supplier.totalEmission * 100
+                     : 0)
+                     + '%'}">
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Packaging -->
+        <div class="em-row">
+
+            <span class="em-label">
+                Packaging Emission
+            </span>
+
+            <span class="em-value"
+                  th:text="${#numbers.formatDecimal(supplier.packagingEmission,1,2)}">
+            </span>
+
+            <div class="bar-wrap">
+                <div class="bar"
+                     th:style="${'background:#7C3AED;width:'
+                     + (supplier.totalEmission > 0
+                     ? supplier.packagingEmission
+                     / supplier.totalEmission * 100
+                     : 0)
+                     + '%'}">
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Waste -->
+        <div class="em-row">
+
+            <span class="em-label">
+                Waste Emission
+            </span>
+
+            <span class="em-value"
+                  th:text="${#numbers.formatDecimal(supplier.wasteEmission,1,2)}">
+            </span>
+
+            <div class="bar-wrap">
+                <div class="bar"
+                     th:style="${'background:#059669;width:'
+                     + (supplier.totalEmission > 0
+                     ? supplier.wasteEmission
+                     / supplier.totalEmission * 100
+                     : 0)
+                     + '%'}">
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Total -->
+        <div class="total-box">
+
+            <label>Total Emission (kg CO2)</label>
+
+            <p th:text="${#numbers.formatDecimal(
+                supplier.totalEmission,1,2)}">
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="card" th:unless="${supplier}">
+
+        <p style="color:#DC2626"
+           th:text="${error}">
+            Supplier not found.
+        </p>
+
+        <a href="/manager/dashboard"
+           style="color:#0077B6">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>
